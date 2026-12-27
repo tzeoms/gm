@@ -56,7 +56,7 @@
         /* Deposit Live Preview Card inside Admin */
         .preview-payout-card { background: rgba(239, 68, 68, 0.06); border: 1.5px solid rgba(239, 68, 68, 0.2); border-radius: var(--radius-md); padding: 16px; margin-top: 12px; }
         .preview-payout-row { display: flex; justify-content: space-between; font-size: 0.875rem; font-weight: 600; color: #ef4444; margin-bottom: 6px; }
-        .preview-payout-row.total { font-size: 1.05rem; font-weight: 700; border-top: 1px dashed rgba(239, 68, 68, 0.3); padding-top: 8px; margin-top: 8px; margin-bottom: 0; }
+        .preview-payout-row.total { font-size: 1.05rem; font-weight: 700; border-top: 1px dashed rgba(239, 68, 68, 0.3); padding-top: 8px; margin-top: 8px; margin-bottom: 0; color: #16a34a; }
 
         /* Visual Drag & Drop Builder Container */
         .builder-canvas { background: #ffffff; border: 2px dashed #cbd5e1; border-radius: var(--radius-md); padding: 20px; min-height: 250px; display: flex; flex-direction: column; gap: 12px; }
@@ -133,24 +133,24 @@
                     <div style="background: var(--bg-main); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--glass-border);">
                         <h4 style="margin-bottom: 12px; color: #8b5cf6;">💰 Edit Deposit & Middle Man Fee</h4>
                         <div class="form-group">
-                            <label>KingAccMarket Deposit Amount</label>
-                            <input type="number" id="editDepositAmount" class="editable-field" value="350000" placeholder="e.g. 2000000">
+                            <label for="editDepositAmount">KingAccMarket Deposit Amount</label>
+                            <input type="number" id="editDepositAmount" class="editable-field" value="350000" min="0" step="any" placeholder="e.g. 2000000">
                         </div>
                         <div class="form-group">
-                            <label>Middle Man Fee Percentage (%)</label>
-                            <input type="number" id="editFeePercent" class="editable-field" value="7" placeholder="e.g. 7" step="0.1">
+                            <label for="editFeePercent">Middle Man Fee Percentage (%)</label>
+                            <input type="number" id="editFeePercent" class="editable-field" value="7" min="0" max="100" placeholder="e.g. 7" step="0.1">
                         </div>
                         <div class="form-group">
-                            <label>Currency Unit Label</label>
+                            <label for="editCurrencyUnit">Currency Unit Label</label>
                             <input type="text" id="editCurrencyUnit" class="editable-field" value="Kyats" placeholder="e.g. Kyats, USD, Baht">
                         </div>
 
                         <!-- Live Payout Calculation Preview -->
                         <div class="preview-payout-card">
                             <div style="font-size:0.75rem; color:var(--text-muted); font-weight:700; text-transform:uppercase; margin-bottom:6px;">Live Payout Calculation Preview:</div>
-                            <div class="preview-payout-row"><span>Deposit</span><span id="prevDeposit">350,000 Kyats</span></div>
-                            <div class="preview-payout-row"><span>Fee (<span id="prevFeePercent">7</span>%)</span><span id="prevFeeValue">- 140,000 Kyats</span></div>
-                            <div class="preview-payout-row total"><span>You will get</span><span id="prevTotalPayout">1,860,000 Kyats</span></div>
+                            <div class="preview-payout-row"><span>Deposit</span><span id="prevDeposit">0 Kyats</span></div>
+                            <div class="preview-payout-row"><span>Fee (<span id="prevFeePercent">0</span>%)</span><span id="prevFeeValue">- 0 Kyats</span></div>
+                            <div class="preview-payout-row total"><span>You will get</span><span id="prevTotalPayout">0 Kyats</span></div>
                         </div>
                     </div>
 
@@ -158,11 +158,11 @@
                     <div style="background: var(--bg-main); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--glass-border);">
                         <h4 style="margin-bottom: 12px; color: #8b5cf6;">✏️ Live Text & Banner Edits</h4>
                         <div class="form-group">
-                            <label>Main Page Title</label>
+                            <label for="editPageTitle">Main Page Title</label>
                             <input type="text" id="editPageTitle" class="editable-field" value="Third Party Escrow Services">
                         </div>
                         <div class="form-group">
-                            <label>TikTok Email Banner Notice</label>
+                            <label for="editEmailBanner">TikTok Email Banner Notice</label>
                             <input type="text" id="editEmailBanner" class="editable-field" value="Change your TikTok Email to gamermaid.ai@gmail.com">
                         </div>
                         <div class="form-group">
@@ -248,22 +248,26 @@
         const prevFeeValue = document.getElementById('prevFeeValue');
         const prevTotalPayout = document.getElementById('prevTotalPayout');
 
+        const formatNumber = (val) => val.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
         function updatePayoutPreview() {
-            const deposit = parseFloat(editDepositAmount.value) || 0;
-            const feePercent = parseFloat(editFeePercent.value) || 0;
+            const deposit = Math.max(0, parseFloat(editDepositAmount.value) || 0);
+            const feePercent = Math.max(0, parseFloat(editFeePercent.value) || 0);
             const currency = editCurrencyUnit.value.trim() || 'Kyats';
 
             const feeAmount = (deposit * feePercent) / 100;
             const payoutTotal = deposit - feeAmount;
 
-            prevDeposit.textContent = `${deposit.toLocaleString()} ${currency}`;
+            prevDeposit.textContent = `${formatNumber(deposit)} ${currency}`;
             prevFeePercent.textContent = feePercent;
-            prevFeeValue.textContent = `- ${feeAmount.toLocaleString()} ${currency}`;
-            prevTotalPayout.textContent = `${payoutTotal.toLocaleString()} ${currency}`;
+            prevFeeValue.textContent = `- ${formatNumber(feeAmount)} ${currency}`;
+            prevTotalPayout.textContent = `${formatNumber(payoutTotal)} ${currency}`;
         }
 
-        [editDepositAmount, editFeePercent, editCurrencyUnit].forEach(input => {
-            input.addEventListener('input', updatePayoutPreview);
+        ['input', 'change'].forEach(evt => {
+            editDepositAmount.addEventListener(evt, updatePayoutPreview);
+            editFeePercent.addEventListener(evt, updatePayoutPreview);
+            editCurrencyUnit.addEventListener(evt, updatePayoutPreview);
         });
 
         if (sessionStorage.getItem('gamermaid_admin_auth') === 'true') {
@@ -294,6 +298,7 @@
         function showDashboard() {
             authGate.style.display = 'none';
             dashboardContent.style.display = 'block';
+            updatePayoutPreview();
             loadRealtimeData();
             loadCurrentConfig();
         }
@@ -304,7 +309,8 @@
 
         canvas.addEventListener('dragstart', (e) => {
             draggedItem = e.target.closest('.draggable-block');
-            setTimeout(() => draggedItem.classList.add('dragging'), 0);
+            if (!draggedItem) return;
+            setTimeout(() => draggedItem && draggedItem.classList.add('dragging'), 0);
         });
 
         canvas.addEventListener('dragend', () => {
@@ -314,14 +320,12 @@
 
         canvas.addEventListener('dragover', (e) => {
             e.preventDefault();
+            if (!draggedItem) return;
             const afterElement = getDragAfterElement(canvas, e.clientY);
-            const currentItem = document.querySelector('.dragging');
-            if (currentItem) {
-                if (afterElement == null) {
-                    canvas.appendChild(currentItem);
-                } else {
-                    canvas.insertBefore(currentItem, afterElement);
-                }
+            if (afterElement == null) {
+                canvas.appendChild(draggedItem);
+            } else {
+                canvas.insertBefore(draggedItem, afterElement);
             }
         });
 
@@ -332,9 +336,8 @@
                 const offset = y - box.top - box.height / 2;
                 if (offset < 0 && offset > closest.offset) {
                     return { offset: offset, element: child };
-                } else {
-                    return closest;
                 }
+                return closest;
             }, { offset: Number.NEGATIVE_INFINITY }).element;
         }
 
@@ -367,8 +370,8 @@
             const color1 = document.getElementById('editColor1').value;
             const color2 = document.getElementById('editColor2').value;
 
-            const depositAmount = parseFloat(editDepositAmount.value) || 0;
-            const feePercent = parseFloat(editFeePercent.value) || 0;
+            const depositAmount = Math.max(0, parseFloat(editDepositAmount.value) || 0);
+            const feePercent = Math.max(0, parseFloat(editFeePercent.value) || 0);
             const currencyUnit = editCurrencyUnit.value.trim() || 'Kyats';
 
             const sectionOrder = [...canvas.querySelectorAll('.draggable-block')].map(el => el.getAttribute('data-section'));
@@ -400,8 +403,8 @@
                     escrowFeed.innerHTML = `<p style="color: var(--text-muted); text-align: center; margin-top: 40px;">No submissions yet.</p>`;
                     return;
                 }
-                snapshot.forEach((doc) => {
-                    const data = doc.data();
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
                     const dateStr = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleString() : 'Just now';
                     const item = document.createElement('div');
                     item.className = 'feed-item';
